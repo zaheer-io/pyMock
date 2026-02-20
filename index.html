@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyMock – Python Mock Test Platform</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Skulpt: Python interpreter in browser -->
+  <script src="https://skulpt.org/js/skulpt.min.js" type="text/javascript"></script>
+  <script src="https://skulpt.org/js/skulpt-stdlib.js" type="text/javascript"></script>
+  <!-- CodeMirror: syntax-highlighted code editor -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <!-- CodeMirror Addons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/selection/active-line.min.js"></script>
+</head>
+<body>
+
+<!-- ─── PARTICLES BG ─── -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- ─── NAVBAR ─── -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="nav-icon"><i class="fab fa-python"></i></span>
+    <span>Py<strong>Mock</strong></span>
+  </div>
+  <div class="nav-links">
+    <a href="#categories" class="nav-link">Tests</a>
+    <a href="#playground-section" class="nav-link"><i class="fas fa-terminal"></i> Playground</a>
+    <a href="#leaderboard-section" class="nav-link">Progress</a>
+    <button id="themeToggle" class="icon-btn" title="Toggle Theme"><i class="fas fa-moon"></i></button>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<header class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-badge"><i class="fas fa-bolt"></i> Python Interview Prep</div>
+    <h1 class="hero-title">Master Python.<br><span class="gradient-text">Ace Your Interview.</span></h1>
+    <p class="hero-subtitle">Practice with 100+ curated questions across Output Prediction, Concepts, OOP, Debugging, and real Coding Challenges — all in one platform.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num" data-target="100">0</span><span>+</span><div class="stat-label">Questions</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num" data-target="6">0</span><div class="stat-label">Categories</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num" data-target="3">0</span><div class="stat-label">Difficulty Levels</div></div>
+    </div>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="scrollToCategories()"><i class="fas fa-play"></i> Start Practice</button>
+      <button class="btn-secondary" onclick="startFullTest()"><i class="fas fa-fire"></i> Full Mock Test</button>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="code-window">
+      <div class="code-topbar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="code-filename">test.py</span>
+      </div>
+      <div class="code-body">
+        <div class="code-line"><span class="kw">def</span> <span class="fn">check_palindrome</span>(s):</div>
+        <div class="code-line pl1"><span class="kw">return</span> s == s[::-<span class="num">1</span>]</div>
+        <div class="code-line">&nbsp;</div>
+        <div class="code-line"><span class="cm"># What does this output?</span></div>
+        <div class="code-line"><span class="fn">print</span>(check_palindrome(<span class="str">"racecar"</span>))</div>
+        <div class="code-line output-pulse"><span class="out">&gt;&gt;&gt; True</span> <span class="cursor-blink">|</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ─── CATEGORIES ─── -->
+<section class="section" id="categories">
+  <div class="section-header">
+    <h2>Choose Your <span class="gradient-text">Challenge</span></h2>
+    <p>Select a category to begin a focused practice session</p>
+  </div>
+  <div class="categories-grid" id="categoriesGrid">
+    <!-- Populated by JS -->
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PYTHON PLAYGROUND (Skulpt-powered interpreter)
+════════════════════════════════════════════════════════════ -->
+<section class="section" id="playground-section">
+  <div class="section-header">
+    <h2>Python <span class="gradient-text">Playground</span></h2>
+    <p>Write and run real Python code in your browser — powered by Skulpt</p>
+  </div>
+
+  <div class="playground-layout">
+    <!-- ── Left: Editor ── -->
+    <div class="playground-editor-panel">
+      <div class="editor-topbar">
+        <div class="editor-dots">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <span class="editor-filename">playground.py</span>
+        <div class="editor-actions">
+          <button class="editor-btn" onclick="clearPlayground()" title="Clear Editor"><i class="fas fa-trash-alt"></i></button>
+          <button class="editor-btn" onclick="copyCode()" title="Copy Code"><i class="fas fa-copy"></i></button>
+          <button class="run-btn" onclick="runPlayground()"><i class="fas fa-play"></i> Run</button>
+        </div>
+      </div>
+
+      <!-- Quick snippet buttons -->
+      <div class="editor-snippets">
+        <span class="snippet-label">Quick snippets:</span>
+        <button class="snippet-btn" onclick="loadSnippet('palindrome')">Palindrome</button>
+        <button class="snippet-btn" onclick="loadSnippet('fibonacci')">Fibonacci</button>
+        <button class="snippet-btn" onclick="loadSnippet('prime')">Prime</button>
+        <button class="snippet-btn" onclick="loadSnippet('list_ops')">List Ops</button>
+        <button class="snippet-btn" onclick="loadSnippet('factorial')">Factorial</button>
+        <button class="snippet-btn" onclick="loadSnippet('oop')">OOP</button>
+      </div>
+
+      <div id="playgroundCode" class="playground-cm-mount"></div>
+    </div>
+
+    <!-- ── Right: Output ── -->
+    <div class="playground-output-panel">
+      <div class="output-topbar">
+        <span><i class="fas fa-terminal"></i> Output Console</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span id="runStatus" class="run-status"></span>
+          <button class="editor-btn" onclick="clearOutput()" title="Clear Output"><i class="fas fa-broom"></i></button>
+        </div>
+      </div>
+      <div id="playgroundOutput" class="playground-output">▶  Click <strong>Run</strong> to execute your code...</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── LEADERBOARD / STATS ─── -->
+<section class="section" id="leaderboard-section">
+  <div class="section-header">
+    <h2>Your <span class="gradient-text">Progress</span></h2>
+    <p>Track your performance across all categories</p>
+  </div>
+  <div class="progress-grid" id="progressGrid">
+    <div class="empty-progress">
+      <i class="fas fa-chart-bar"></i>
+      <p>Complete a test to see your stats here!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+     STANDARD QUIZ (FULL-PAGE)
+═══════════════════════════════════ -->
+<div id="quizModal" class="modal full-page-modal hidden">
+  <div class="modal-container">
+
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span id="quizCategoryBadge" class="category-badge"></span>
+        <span id="quizProgress" class="quiz-progress-text">Q 1 / 10</span>
+      </div>
+      <div class="quiz-controls">
+        <div class="timer-wrapper">
+          <i class="fas fa-clock"></i>
+          <span id="timerDisplay">30:00</span>
+        </div>
+        <button class="icon-btn" onclick="closeQuiz()" title="Exit"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+
+    <div id="quizProgressBarTrack" class="quiz-progress-bar-track">
+      <div id="quizProgressBar" class="quiz-progress-bar"></div>
+    </div>
+
+    <div class="quiz-body">
+      <div class="workspace-layout">
+        <!-- Dashboard Left: Question Info & Navigation -->
+        <div class="workspace-left">
+          <div id="questionNum" class="question-num"></div>
+          <div id="questionText" class="question-text"></div>
+          
+          <div id="explanation" class="explanation-box hidden">
+            <div class="explanation-header"><i class="fas fa-lightbulb"></i> Explanation</div>
+            <div id="explanationText"></div>
+          </div>
+        </div>
+
+        <!-- Dashboard Right: Interactive Area -->
+        <div class="workspace-right">
+          <div id="codeBlock" class="code-block hidden"></div>
+          <div id="optionsContainer" class="options-container"></div>
+          <div id="fillContainer" class="fill-container hidden">
+            <textarea id="fillAnswer" class="fill-textarea" placeholder="Type your answer here..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-footer">
+      <button class="btn-ghost" id="prevBtn" onclick="prevQuestion()" disabled><i class="fas fa-arrow-left"></i> Prev</button>
+      <div class="question-dots" id="questionDots"></div>
+      <button class="btn-primary" id="nextBtn" onclick="nextQuestion()">Next <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     "TRACE THE OUTPUT" QUIZ (FULL-PAGE)
+════════════════════════════════════════════════════════════ -->
+<div id="traceModal" class="modal full-page-modal hidden">
+  <div class="modal-overlay" onclick="closeTrace()"></div>
+  <div class="modal-container trace-container">
+
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="category-badge trace-badge">🖥️ Trace the Output</span>
+        <span id="traceProgress" class="quiz-progress-text">Q 1 / 10</span>
+      </div>
+      <div class="quiz-controls">
+        <div class="timer-wrapper"><i class="fas fa-clock"></i><span id="traceTimer">25:00</span></div>
+        <button class="icon-btn" onclick="closeTrace()"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+
+    <div id="traceProgressBarTrack" class="quiz-progress-bar-track">
+      <div id="traceProgressBar" class="quiz-progress-bar" style="background:linear-gradient(90deg,#38bdf8,#818cf8)"></div>
+    </div>
+
+    <div class="quiz-body">
+      <div class="workspace-layout">
+        <div class="workspace-left">
+          <div id="traceNum" class="question-num"></div>
+          <div id="traceText" class="question-text"></div>
+          
+          <div id="traceVerdict" class="trace-verdict hidden"></div>
+          
+          <!-- Run buttons and output moved to left for better balance when answered -->
+          <button class="btn-run-verify hidden" id="traceRunBtn" onclick="runTraceCode()">
+            <i class="fas fa-play"></i> Verify Code
+          </button>
+          <div id="traceInterpreterOut" class="trace-interpreter-out hidden"></div>
+          
+          <div id="traceExplanation" class="explanation-box hidden">
+             <div class="explanation-header"><i class="fas fa-lightbulb"></i> Explanation</div>
+             <div id="traceExplanationText"></div>
+          </div>
+        </div>
+
+        <div class="workspace-right">
+          <div id="traceCode" class="code-block trace-code"></div>
+          
+          <div class="trace-input-area">
+            <div class="trace-input-label">
+              <i class="fas fa-terminal"></i>
+              Execution Output
+            </div>
+            <textarea id="traceAnswer" class="trace-answer-box" 
+                      placeholder="What does this code print?"></textarea>
+            
+            <div class="trace-actions">
+               <span class="trace-hint">Tip: Ctrl+Enter to submit</span>
+               <button class="btn-primary" id="traceCheckBtn" onclick="checkTrace()">
+                 <i class="fas fa-check"></i> Check Answer
+               </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <!-- Run in interpreter button (appears after answering) -->
+      <button class="btn-run-verify hidden" id="traceRunBtn" onclick="runTraceCode()">
+        <i class="fas fa-play"></i> Verify in Interpreter
+      </button>
+      <div id="traceInterpreterOut" class="trace-interpreter-out hidden"></div>
+    </div>
+
+    <div id="traceExplanation" class="explanation-box hidden">
+      <div class="explanation-header"><i class="fas fa-lightbulb"></i> Explanation</div>
+      <div id="traceExplanationText"></div>
+    </div>
+
+    <div class="quiz-footer">
+      <button class="btn-ghost" id="tracePrev" onclick="tracePrevQ()" disabled><i class="fas fa-arrow-left"></i> Prev</button>
+      <div class="question-dots" id="traceDots"></div>
+      <button class="btn-primary" id="traceNext" onclick="traceNextQ()">Next <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CODE FILL QUIZ (FULL-PAGE)
+════════════════════════════════════════════════════════════ -->
+<div id="codeModal" class="modal full-page-modal hidden">
+  <div class="modal-overlay" onclick="closeCodeFill()"></div>
+  <div class="modal-container cf-container">
+
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <span class="category-badge cf-badge">✏️ Code Fill</span>
+        <span id="cfProgress" class="quiz-progress-text">Q 1 / 10</span>
+      </div>
+      <div class="quiz-controls">
+        <div class="timer-wrapper"><i class="fas fa-clock"></i><span id="cfTimer">30:00</span></div>
+        <button class="icon-btn" onclick="closeCodeFill()"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+
+    <div id="cfProgressBarTrack" class="quiz-progress-bar-track">
+      <div id="cfProgressBar" class="quiz-progress-bar"></div>
+    </div>
+
+    <div class="quiz-body">
+      <div class="workspace-layout">
+        <div class="workspace-left">
+          <div id="cfNum" class="question-num"></div>
+          <div id="cfText" class="question-text"></div>
+          
+          <div id="cfVerdict" class="cf-verdict hidden"></div>
+          <div id="cfExplanation" class="explanation-box hidden">
+             <div class="explanation-header"><i class="fas fa-lightbulb"></i> Solution Review</div>
+             <div id="cfExplanationText"></div>
+          </div>
+        </div>
+
+        <div class="workspace-right">
+          <div class="editor-header">
+             <span><i class="fas fa-file-code"></i> exercise.py</span>
+             <div class="editor-actions">
+               <button class="icon-btn-text" id="cfResetBtn" onclick="resetCodeFill()"><i class="fas fa-undo"></i> Reset</button>
+             </div>
+          </div>
+          <div id="cfUserCode" class="cf-cm-mount"></div>
+          
+          <div class="terminal-area">
+             <div id="cfOutput" class="cf-output hidden"></div>
+             <div class="terminal-footer">
+               <button class="btn-primary" id="cfRunBtn" onclick="runCodeFill()">
+                 <i class="fas fa-play"></i> Run &amp; Check
+               </button>
+             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-footer">
+      <button class="btn-ghost" id="cfPrev" onclick="cfPrevQ()" disabled><i class="fas fa-arrow-left"></i> Prev</button>
+      <div class="question-dots" id="cfDots"></div>
+      <button class="btn-primary" id="cfNext" onclick="cfNextQ()">Next <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── RESULT MODAL ─── -->
+
+<div id="resultModal" class="modal hidden">
+  <div class="modal-overlay"></div>
+  <div class="modal-container result-container">
+    <div class="result-header">
+      <div id="resultEmoji" class="result-emoji">🎉</div>
+      <h2 id="resultTitle">Test Complete!</h2>
+      <p id="resultSubtitle">Here's how you performed</p>
+    </div>
+    <div class="result-score-ring">
+      <svg viewBox="0 0 120 120" class="score-svg">
+        <circle cx="60" cy="60" r="54" class="ring-track"/>
+        <circle cx="60" cy="60" r="54" id="scoreRing" class="ring-fill" stroke-dasharray="339" stroke-dashoffset="339"/>
+      </svg>
+      <div class="score-text">
+        <span id="scoreNum">0</span><span class="score-percent">%</span>
+      </div>
+    </div>
+    <div class="result-breakdown">
+      <div class="breakdown-item correct"><i class="fas fa-check-circle"></i><span id="correctCount">0</span> Correct</div>
+      <div class="breakdown-item wrong"><i class="fas fa-times-circle"></i><span id="wrongCount">0</span> Wrong</div>
+      <div class="breakdown-item skipped"><i class="fas fa-minus-circle"></i><span id="skippedCount">0</span> Skipped</div>
+    </div>
+    <div class="review-section">
+      <h3>Answer Review</h3>
+      <div id="reviewList" class="review-list"></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-secondary" onclick="retryTest()"><i class="fas fa-redo"></i> Retry</button>
+      <button class="btn-primary" onclick="closeResult()"><i class="fas fa-home"></i> Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="quiz.js"></script>
+</body>
+</html>
